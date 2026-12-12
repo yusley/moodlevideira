@@ -1,0 +1,2 @@
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+17 3,15 * * * root /bin/sh /opt/moodle/scripts/renew-certificate.sh >>/opt/moodle/backups/certificate-renewal.log 2>&1
