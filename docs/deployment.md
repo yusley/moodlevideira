@@ -6,7 +6,9 @@ Antes de iniciar contêineres, confira o diagnóstico da VPS, DNS, capacidade em
 
 O operador aprovou o teto inicial de 2,75 GiB de RAM e 1,25 vCPU para validação. Web recebe 1 GiB e 0,50 vCPU, PostgreSQL 1 GiB e 0,40 vCPU, Redis 256 MiB e 0,10 vCPU, e cron 512 MiB e 0,25 vCPU. Os valores estão no `.env.example`. Medir o consumo de disco e de backup e validar uma amostra representativa da carga do site principal antes de liberar o uso real.
 
-**Decisão de prontidão** — integração com produção pendente. A rota HTTP ACME foi validada, e o backup para rollback e o repositório Restic externo passaram nas verificações iniciais. Ainda é preciso definir a renovação do certificado Moodle, confirmar as salvaguardas para menores e autorizar a janela de manutenção antes de alterar o proxy.
+**Decisão de prontidão** — preparação dos arquivos no Git liberada. A rota HTTP ACME foi validada, o backup para rollback e o repositório Restic externo passaram nas verificações iniciais, e o operador confirmou a aprovação das salvaguardas para menores. A integração com produção aguarda a configuração e o teste da renovação TLS e a autorização da janela de manutenção.
+
+Renovar o certificado do Moodle pela linhagem `cursos.familiavideira.com`, com `renew --cert-name cursos.familiavideira.com` no Certbot existente. Testar com `--dry-run`. Como Certbot roda em contêiner, usar um sinal em volume compartilhado gravável pelo hook de renovação e lido por um comando no host. Recarregar o Nginx somente se o hook sinalizar renovação bem-sucedida e `nginx -t` passar. Evitar montar o socket Docker no Certbot. A configuração e o agendamento atuais do certificado principal devem permanecer intactos.
 
 O Compose atual fica em `/root/familiavideira/docker-compose.yml`. Antes de editar, verifique novamente o checksum da cópia protegida e confira se ela corresponde aos arquivos que serão tocados. A cópia inclui configuração e chaves TLS e deve permanecer acessível somente a `root`.
 
