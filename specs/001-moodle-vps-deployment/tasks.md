@@ -13,15 +13,15 @@
 - [X] T001 Create `/opt/moodle/` and the planned `moodle/`, `scripts/`, `deploy/nginx/`, `backups/`, and `docs/` directories after confirming the path is unused or already the Moodle project.
 - [X] T002 [P] Create `/opt/moodle/.gitignore` and `/opt/moodle/.dockerignore` to exclude `.env`, `.restic-password`, backups, local state, and credentials.
 - [X] T003 [P] Create `/opt/moodle/.env.example` with non-secret settings for pinned Moodle/PHP/PostgreSQL/Redis/Restic releases, project/network names, domain, locale, backup retention, and remote backup target; leave secrets empty.
-- [ ] T004 [P] Create `/opt/moodle/README.md` with the Moodle-only project boundary and copy the planning guide to `/opt/moodle/docs/quickstart.md`.
-- [ ] T005 Create `/opt/moodle/Makefile` targets `install`, `up`, `down`, `restart`, `status`, `logs`, `backup`, `restore`, `update`, `healthcheck`, and `cron`, each explicitly scoped to Compose project `moodle` and no volume/global cleanup flags.
+- [X] T004 [P] Create `/opt/moodle/README.md` with the Moodle-only project boundary and copy the planning guide to `/opt/moodle/docs/quickstart.md`.
+- [X] T005 Create `/opt/moodle/Makefile` targets `install`, `up`, `down`, `restart`, `status`, `logs`, `backup`, `restore`, `update`, `healthcheck`, and `cron`, each explicitly scoped to Compose project `moodle` and no volume/global cleanup flags.
 
 ## Phase 2: Foundational
 
 **Purpose**: Establish operational gates and rollback rules before the implementation stories.
 
-- [ ] T006 Create `/opt/moodle/docs/architecture.md` with the separate-project topology, internal data network, shared proxy network, persistent volumes, and traffic boundaries from `contracts/deployment-contract.md`.
-- [ ] T007 Create `/opt/moodle/docs/deployment.md` documenting the preflight gate, five-minute maintenance ceiling, approval point for disruptive actions, protected configuration backup, Nginx validation/reload, and rollback sequence.
+- [X] T006 Create `/opt/moodle/docs/architecture.md` with the separate-project topology, internal data network, shared proxy network, persistent volumes, and traffic boundaries from `contracts/deployment-contract.md`.
+- [X] T007 Create `/opt/moodle/docs/deployment.md` documenting the preflight gate, five-minute maintenance ceiling, approval point for disruptive actions, protected configuration backup, Nginx validation/reload, and rollback sequence.
 
 ## Phase 3: User Story 1 - Preservar e diagnosticar a VPS (Priority: P1)
 
@@ -31,9 +31,9 @@
 
 ### Validation for User Story 1
 
-- [ ] T008 [P] [US1] Create `/opt/moodle/scripts/diagnostic.sh` to collect OS, architecture, CPU, memory, disk, Docker/Compose, running containers and resource use, networks, volumes, listening ports, firewall state, and redacted Nginx/Certbot/DNS facts without dumping environment variables.
-- [ ] T009 [P] [US1] Create `/opt/moodle/docs/diagnostic-template.md` listing required observations, command outputs to retain, secret-redaction rules, and blocking conditions.
-- [ ] T010 [US1] Run `/opt/moodle/scripts/diagnostic.sh` and record verified facts in `/opt/moodle/docs/vps-diagnostic.md`; redact secrets and stop if Moodle resource budget or OS/architecture compatibility is inadequate.
+- [X] T008 [P] [US1] Create `/opt/moodle/scripts/diagnostic.sh` to collect OS, architecture, CPU, memory, disk, Docker/Compose, running containers and resource use, networks, volumes, listening ports, firewall state, and redacted Nginx/Certbot/DNS facts without dumping environment variables.
+- [X] T009 [P] [US1] Create `/opt/moodle/docs/diagnostic-template.md` listing required observations, command outputs to retain, secret-redaction rules, and blocking conditions.
+- [X] T010 [US1] Run `/opt/moodle/scripts/diagnostic.sh` and record verified facts in `/opt/moodle/docs/vps-diagnostic.md`; redact secrets and stop if Moodle resource budget or OS/architecture compatibility is inadequate.
 - [ ] T011 [US1] Inspect the existing Compose/Nginx/Certbot paths, network memberships, mounts, renewal hooks, certificates, DNS and firewall, then record exact paths and behavior in `/opt/moodle/docs/vps-diagnostic.md` without exposing secrets.
 - [ ] T012 [US1] Back up the existing Nginx Compose file, Nginx/Certbot configuration and renewal-hook files to `/opt/moodle/backups/<UTC-timestamp>/`; record source paths/checksums in `/opt/moodle/backups/<UTC-timestamp>/manifest.txt` before any edit and never copy `.env` values into the manifest.
 - [ ] T013 [US1] Record a pass/block decision and the approved resource budgets in `/opt/moodle/docs/deployment.md`; do not proceed to US2 unless DNS, disk, memory, CPU, Docker, proxy, certificates and rollback readiness pass.
