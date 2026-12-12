@@ -1,0 +1,11 @@
+.git/
+.env
+.env.*
+!.env.example
+.restic-password
+rclone.conf
+secrets/
+backups/
+state/
+bin/
+*.log
