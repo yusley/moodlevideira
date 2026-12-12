@@ -1,4 +1,4 @@
-ARG PHP_IMAGE
+ARG PHP_IMAGE=php:8.4-apache@sha256:95c1a1dfaaffef4bcfee563838c50620457a3c00196c4bf5ddb66934d707fea2
 FROM ${PHP_IMAGE}
 
 RUN apt-get update \
@@ -29,3 +29,9 @@ COPY moodle/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY moodle/php.ini /usr/local/etc/php/conf.d/moodle.ini
 COPY moodle/config.php /opt/moodle/config.php
 WORKDIR /opt/moodle
+
+RUN php -l config.php \
+    && php -r 'foreach (["pgsql", "redis", "sodium"] as $extension) { if (!extension_loaded($extension)) { fwrite(STDERR, "Missing extension: $extension\n"); exit(1); } }' \
+    && test -f public/index.php \
+    && test -f public/r.php \
+    && apache2ctl configtest
