@@ -1,0 +1,109 @@
+name: moodle
+
+x-moodle: &moodle
+  image: moodle-videira:${MOODLE_VERSION}
+  build:
+    dockerfile: moodle/Dockerfile
+    args:
+      PHP_IMAGE: ${PHP_IMAGE:?Defina PHP_IMAGE}
+      MOODLE_VERSION: ${MOODLE_VERSION:?Defina MOODLE_VERSION}
+  environment:
+    MOODLE_DOMAIN: ${MOODLE_DOMAIN:?Defina MOODLE_DOMAIN}
+    MOODLE_LANG: ${MOODLE_LANG:-pt_br}
+    TZ: ${MOODLE_TIMEZONE:-America/Rio_Branco}
+    POSTGRES_DB: ${POSTGRES_DB:-moodle}
+    POSTGRES_USER: ${POSTGRES_USER:-moodle}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
+    REDIS_PASSWORD: ${REDIS_PASSWORD:?Defina REDIS_PASSWORD}
+  volumes:
+    - moodledata:/var/moodledata
+  depends_on:
+    db:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+  restart: unless-stopped
+  logging: &logging
+    driver: json-file
+    options:
+      max-size: 10m
+      max-file: "3"
+
+services:
+  moodle:
+    <<: *moodle
+    cpus: ${MOODLE_WEB_CPUS:-0.50}
+    mem_limit: ${MOODLE_WEB_MEMORY:-1024m}
+    networks:
+      internal:
+      proxy:
+        aliases:
+          - ${MOODLE_PROXY_ALIAS:-moodle-web}
+    healthcheck:
+      test: [CMD, curl, -fsS, --max-time, "5", "http://127.0.0.1/pix/moodlelogo.svg"]
+      interval: 30s
+      timeout: 8s
+      retries: 3
+
+  cron:
+    <<: *moodle
+    cpus: ${MOODLE_CRON_CPUS:-0.25}
+    mem_limit: ${MOODLE_CRON_MEMORY:-512m}
+    networks: [internal]
+    user: www-data
+    command: [sh, -c, 'while :; do php /opt/moodle/admin/cli/cron.php; sleep 60; done']
+
+  db:
+    image: ${POSTGRES_IMAGE:?Defina POSTGRES_IMAGE}
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-moodle}
+      POSTGRES_USER: ${POSTGRES_USER:-moodle}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD}
+    volumes:
+      - postgres:/var/lib/postgresql/data
+    networks: [internal]
+    cpus: ${MOODLE_DB_CPUS:-0.40}
+    mem_limit: ${MOODLE_DB_MEMORY:-1024m}
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  redis:
+    image: ${REDIS_IMAGE:?Defina REDIS_IMAGE}
+    user: redis
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Defina REDIS_PASSWORD}
+    command:
+      - sh
+      - -ec
+      - |
+        case "$$REDIS_PASSWORD" in ''|*[!0-9a-f]*) echo 'REDIS_PASSWORD deve ser hexadecimal.' >&2; exit 1;; esac
+        umask 077
+        config=$$(mktemp)
+        printf 'requirepass %s\nmaxmemory 192mb\nmaxmemory-policy noeviction\nsave ""\n' "$$REDIS_PASSWORD" > "$$config"
+        exec redis-server "$$config"
+    networks: [internal]
+    cpus: ${MOODLE_REDIS_CPUS:-0.10}
+    mem_limit: ${MOODLE_REDIS_MEMORY:-256m}
+    restart: unless-stopped
+    logging: *logging
+    healthcheck:
+      test: [CMD-SHELL, 'REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep -qx PONG']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+volumes:
+  moodledata:
+  postgres:
+
+networks:
+  internal:
+    internal: true
+  proxy:
+    external: true
+    name: ${MOODLE_PROXY_NETWORK:-moodle_proxy}
