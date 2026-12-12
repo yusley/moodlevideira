@@ -35,7 +35,7 @@
 - [X] T009 [P] [US1] Create `/opt/moodle/docs/diagnostic-template.md` listing required observations, command outputs to retain, secret-redaction rules, and blocking conditions.
 - [X] T010 [US1] Run `/opt/moodle/scripts/diagnostic.sh` and record verified facts in `/opt/moodle/docs/vps-diagnostic.md`; redact secrets and stop if Moodle resource budget or OS/architecture compatibility is inadequate.
 - [ ] T011 [US1] Inspect the existing Compose/Nginx/Certbot paths, network memberships, mounts, renewal hooks, certificates, DNS and firewall, then record exact paths and behavior in `/opt/moodle/docs/vps-diagnostic.md` without exposing secrets.
-- [ ] T012 [US1] Back up the existing Nginx Compose file, Nginx/Certbot configuration and renewal-hook files to `/opt/moodle/backups/<UTC-timestamp>/`; record source paths/checksums in `/opt/moodle/backups/<UTC-timestamp>/manifest.txt` before any edit and never copy `.env` values into the manifest.
+- [X] T012 [US1] Back up the existing Nginx Compose file, Nginx/Certbot configuration and renewal-hook files to `/opt/moodle/backups/<UTC-timestamp>/`; record source paths/checksums in `/opt/moodle/backups/<UTC-timestamp>/manifest.txt` before any edit and never copy `.env` values into the manifest.
 - [ ] T013 [US1] Record a pass/block decision and the approved resource budgets in `/opt/moodle/docs/deployment.md`; do not proceed to US2 unless DNS, disk, memory, CPU, Docker, proxy, certificates and rollback readiness pass.
 
 **Checkpoint**: US1 passes only when the actual VPS diagnostic is complete, the pre-change proxy backup exists, and all blockers are resolved. No VPS results are assumed by this plan.
