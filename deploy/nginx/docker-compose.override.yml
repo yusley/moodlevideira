@@ -1,0 +1,12 @@
+services:
+  nginx:
+    networks:
+      - default
+      - moodle_proxy
+    volumes:
+      - /opt/moodle/deploy/nginx/cursos.familiavideira.com.conf:/etc/nginx/conf.d/cursos.familiavideira.com.conf:ro
+
+networks:
+  moodle_proxy:
+    external: true
+    name: moodle_proxy
