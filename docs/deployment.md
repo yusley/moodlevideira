@@ -2,9 +2,11 @@
 
 Antes de iniciar contêineres, confira o diagnóstico da VPS, DNS, capacidade em horário de pico, rede, renovação TLS, destino Restic e aprovação das salvaguardas de privacidade e autorização responsável. Registre o orçamento aprovado de CPU, memória e armazenamento. A agenda e a autorização para alterar o proxy devem ser confirmadas explicitamente. A janela admite até cinco minutos de indisponibilidade do site principal.
 
-## Orçamento inicial proposto
+## Orçamento inicial aprovado para validação
 
-Para a validação inicial, limitar o conjunto a 2,75 GiB de RAM e 1,25 vCPU: web 1 GiB e 0,50 vCPU, PostgreSQL 1 GiB e 0,40 vCPU, Redis 256 MiB e 0,10 vCPU, cron 512 MiB e 0,25 vCPU. Medir a alimentação dos cursos e o consumo de disco e de backup antes de liberar o uso real. A proposta ainda precisa ser aprovada e validada em uma amostra representativa da carga do site principal.
+O operador aprovou o teto inicial de 2,75 GiB de RAM e 1,25 vCPU para validação. Web recebe 1 GiB e 0,50 vCPU, PostgreSQL 1 GiB e 0,40 vCPU, Redis 256 MiB e 0,10 vCPU, e cron 512 MiB e 0,25 vCPU. Os valores estão no `.env.example`. Medir o consumo de disco e de backup e validar uma amostra representativa da carga do site principal antes de liberar o uso real.
+
+**Decisão de prontidão** — integração com produção pendente. A rota HTTP ACME foi validada, e o backup para rollback e o repositório Restic externo passaram nas verificações iniciais. Ainda é preciso definir a renovação do certificado Moodle, confirmar as salvaguardas para menores e autorizar a janela de manutenção antes de alterar o proxy.
 
 O Compose atual fica em `/root/familiavideira/docker-compose.yml`. Antes de editar, verifique novamente o checksum da cópia protegida e confira se ela corresponde aos arquivos que serão tocados. A cópia inclui configuração e chaves TLS e deve permanecer acessível somente a `root`.
 
